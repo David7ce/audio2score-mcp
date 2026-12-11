@@ -241,3 +241,7 @@ notes in voice 1 instead of their originally-detected voice, a minor layout
 quirk, not lost data. Not seen on clean, low-polyphony input (a hand-authored
 melody MIDI transcribed and re-verified with zero voice-tag issues) - this is
 specific to messy, dense, real-audio-transcription output.
+
+## License
+
+[GNU AGPL-3.0](LICENSE). The main dependencies (basic-pitch, music21, mcp) use permissive licenses (Apache-2.0, BSD, MIT) that are compatible with it; check each package's own license before redistributing a bundle.
