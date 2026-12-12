@@ -2,3 +2,4 @@ basic-pitch==0.4.0
 music21==10.5.0
 setuptools==65.5.0
 mcp==2.0.0
+numpy==1.26.4

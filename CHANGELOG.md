@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.2 — 2026-12-12
+
+- Pinned `numpy==1.26.4`. A fresh venv resolved NumPy 2.4, and TensorFlow 2.15
+  failed to import with it. Verified on a real Bitwig recording: `transcribe.py`
+  then `score_to_notes.py` found exactly the pitches that were written.
+
 ## v2.0.1 — 2026-08-20
 
 - Added a "run only what your goal needs" table to README.md. Audited all

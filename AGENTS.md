@@ -31,7 +31,7 @@ uv pip install -r requirements.txt --python venv/Scripts/python.exe
 ```
 
 Dependencies are pinned exactly in requirements.txt (basic-pitch, music21,
-setuptools, mcp) — there is no automated test suite, so a fresh venv
+setuptools, mcp, numpy) — there is no automated test suite, so a fresh venv
 matching these exact pins is the substitute for one. Don't bump a pin
 without re-verifying end-to-end against a real audio file. `setuptools` is
 pinned specifically because newer versions break a transitive `resampy`
@@ -64,6 +64,9 @@ below):
   writes `[x, y, velocity, duration]` JSON — `x`/`duration` are music21
   `offset`/`quarterLength` (beats), which is exactly the unit daw-mcp's
   `batch_set_notes` expects, so no unit conversion is needed.
+  For a transcribed recording those beats are at basic-pitch's 120 BPM and
+  counted from the start of the file: scale by `project_bpm / 120` and subtract
+  the lead-in before writing them to a clip.
   **Format-agnostic on purpose** - nothing in its logic is MIDI-specific,
   `converter.parse()` handles `.mid` and `.musicxml`/`.mxl` identically.
   Confirmed by feeding it an Audiveris-derived `.mxl` with zero code
