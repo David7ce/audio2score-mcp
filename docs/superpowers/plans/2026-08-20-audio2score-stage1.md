@@ -6,7 +6,7 @@
 
 **Architecture:** Two independent, single-purpose scripts with no shared module, no server, no daemon. Each takes one file path argument, writes one output file next to the input, and exits. They are chained manually by running one after the other — the pause between them is intentional (see spec).
 
-**Tech Stack:** Python (3.11, see constraint below), `basic-pitch` (audio→MIDI), `music21` (MIDI→MusicXML), `uv` for venv/dependency management (already installed on this machine at `/c/Users/d7/.local/bin/uv`).
+**Tech Stack:** Python (3.11, see constraint below), `basic-pitch` (audio→MIDI), `music21` (MIDI→MusicXML), `uv` for venv/dependency management (already installed on this machine at `~/.local/bin/uv`).
 
 **Spec:** `docs/superpowers/specs/2026-08-20-audio2score-design.md`
 
@@ -69,7 +69,7 @@ __pycache__/
 *.musicxml
 ```
 
-(Generated MIDI/MusicXML artifacts are excluded because Stage 1 writes them next to arbitrary input files, which may be outside this repo entirely — e.g. `C:\Users\d7\Downloads\`. The pattern here only matters for any test artifacts that happen to land inside the repo itself.)
+(Generated MIDI/MusicXML artifacts are excluded because Stage 1 writes them next to arbitrary input files, which may be outside this repo entirely — e.g. `C:\Users\<user>\Downloads\`. The pattern here only matters for any test artifacts that happen to land inside the repo itself.)
 
 - [ ] **Step 3: Create the venv with Python 3.11 via uv**
 
@@ -184,15 +184,15 @@ Expected: prints `Error: Audio file not found: does-not-exist.mp3` to stderr, ex
 
 Run:
 ```bash
-venv/Scripts/python.exe transcribe.py "C:\Users\d7\Downloads\Curiosity__320kbps_.mp3"
+venv/Scripts/python.exe transcribe.py "C:\Users\<user>\Downloads\Curiosity__320kbps_.mp3"
 ```
-Expected: prints `Wrote C:\Users\d7\Downloads\Curiosity__320kbps_.mid`. This will take anywhere from several seconds to a couple of minutes depending on track length — basic-pitch is running a real inference pass, not a stub.
+Expected: prints `Wrote C:\Users\<user>\Downloads\Curiosity__320kbps_.mid`. This will take anywhere from several seconds to a couple of minutes depending on track length — basic-pitch is running a real inference pass, not a stub.
 
 - [ ] **Step 4: Confirm the output file is real**
 
 Run:
 ```bash
-venv/Scripts/python.exe -c "import pathlib; p = pathlib.Path(r'C:\Users\d7\Downloads\Curiosity__320kbps_.mid'); print(p.is_file(), p.stat().st_size)"
+venv/Scripts/python.exe -c "import pathlib; p = pathlib.Path(r'C:\Users\<user>\Downloads\Curiosity__320kbps_.mid'); print(p.is_file(), p.stat().st_size)"
 ```
 Expected: `True` and a size greater than 0 (a real MIDI file with note data is at minimum a few hundred bytes; an empty/corrupt one would be near 0).
 
@@ -273,15 +273,15 @@ Expected: prints `Error: MIDI file not found: does-not-exist.mid` to stderr, exi
 
 Run:
 ```bash
-venv/Scripts/python.exe to_score.py "C:\Users\d7\Downloads\Curiosity__320kbps_.mid"
+venv/Scripts/python.exe to_score.py "C:\Users\<user>\Downloads\Curiosity__320kbps_.mid"
 ```
-Expected: prints `Wrote C:\Users\d7\Downloads\Curiosity__320kbps_.musicxml`.
+Expected: prints `Wrote C:\Users\<user>\Downloads\Curiosity__320kbps_.musicxml`.
 
 - [ ] **Step 4: Confirm the output is valid, parseable MusicXML**
 
 Run:
 ```bash
-venv/Scripts/python.exe -c "from music21 import converter; s = converter.parse(r'C:\Users\d7\Downloads\Curiosity__320kbps_.musicxml'); print(len(s.flatten().notes))"
+venv/Scripts/python.exe -c "from music21 import converter; s = converter.parse(r'C:\Users\<user>\Downloads\Curiosity__320kbps_.musicxml'); print(len(s.flatten().notes))"
 ```
 Expected: prints a positive integer (the note count music21 read back out of the file it just wrote — proves the XML is structurally valid and round-trips, not just that a file exists on disk).
 
@@ -299,8 +299,8 @@ git commit -m "Add to_score.py: MIDI to MusicXML via music21"
 Confirms the full pipeline from the spec's Testing section in one pass:
 
 ```bash
-venv/Scripts/python.exe transcribe.py "C:\Users\d7\Downloads\Curiosity__320kbps_.mp3"
-venv/Scripts/python.exe to_score.py "C:\Users\d7\Downloads\Curiosity__320kbps_.mid"
+venv/Scripts/python.exe transcribe.py "C:\Users\<user>\Downloads\Curiosity__320kbps_.mp3"
+venv/Scripts/python.exe to_score.py "C:\Users\<user>\Downloads\Curiosity__320kbps_.mid"
 ```
 
-Expected artifacts in `C:\Users\d7\Downloads\`: `Curiosity__320kbps_.mid` (non-empty) and `Curiosity__320kbps_.musicxml` (valid, parses back with a positive note count). Open the `.musicxml` in MuseScore by hand to eyeball whether the transcription is musically sane — this is a judgment call, not a scripted assertion, and is the actual point of Stage 1: proving the transformation is worth building on, not just that the code runs.
+Expected artifacts in `C:\Users\<user>\Downloads\`: `Curiosity__320kbps_.mid` (non-empty) and `Curiosity__320kbps_.musicxml` (valid, parses back with a positive note count). Open the `.musicxml` in MuseScore by hand to eyeball whether the transcription is musically sane — this is a judgment call, not a scripted assertion, and is the actual point of Stage 1: proving the transformation is worth building on, not just that the code runs.

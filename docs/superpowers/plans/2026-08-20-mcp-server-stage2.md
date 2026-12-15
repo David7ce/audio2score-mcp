@@ -28,7 +28,7 @@
   methods on `MCPServer`, confirmed via introspection) rather than standing up a full stdio subprocess + client
   harness for two tools.
 - **Config registration is NOT part of this plan.** Adding the server to Claude Code's MCP config
-  (`C:\Users\d7\.claude.json`, top-level `mcpServers` key) touches shared global state outside this repo, used
+  (`C:\Users\<user>\.claude.json`, top-level `mcpServers` key) touches shared global state outside this repo, used
   across every other project session — the controller performs that step directly after this plan's task review
   passes, not a dispatched implementer. This plan's scope ends at "the server works when called directly."
 
@@ -126,11 +126,11 @@ midi_to_score - Convert a MIDI file to MusicXML. Returns the path to the written
 
 - [ ] **Step 5: Verify `transcribe_audio`'s error path**
 
-Delete any existing `C:\Users\d7\Downloads\Curiosity__320kbps_.mid` and `.musicxml` from Stage 1's testing
+Delete any existing `C:\Users\<user>\Downloads\Curiosity__320kbps_.mid` and `.musicxml` from Stage 1's testing
 first if they're still present (Stage 1's overwrite guard would otherwise make the real-run step below fail
 immediately) — check with:
 ```bash
-venv/Scripts/python.exe -c "import pathlib; print(pathlib.Path(r'C:\Users\d7\Downloads\Curiosity__320kbps_.mid').exists())"
+venv/Scripts/python.exe -c "import pathlib; print(pathlib.Path(r'C:\Users\<user>\Downloads\Curiosity__320kbps_.mid').exists())"
 ```
 If `True`, delete that file (and the `.musicxml` one) before continuing — these are regenerable artifacts from
 Stage 1's own verification, not source.
@@ -163,14 +163,14 @@ import asyncio
 from mcp_server import mcp
 
 async def main():
-    result = await mcp.call_tool('transcribe_audio', {'audio_path': r'C:\Users\d7\Downloads\Curiosity__320kbps_.mp3'})
+    result = await mcp.call_tool('transcribe_audio', {'audio_path': r'C:\Users\<user>\Downloads\Curiosity__320kbps_.mp3'})
     print(result)
 
 asyncio.run(main())
 "
 ```
 Expected: a `CallToolResult` whose content includes the text
-`C:\Users\d7\Downloads\Curiosity__320kbps_.mid`, and that file exists on disk afterward with a non-zero size
+`C:\Users\<user>\Downloads\Curiosity__320kbps_.mid`, and that file exists on disk afterward with a non-zero size
 (same real transcription pass as Stage 1 — several seconds to a couple of minutes, not a hang).
 
 - [ ] **Step 7: Verify `midi_to_score`'s real path, chained from Step 6's output**
@@ -182,23 +182,23 @@ import asyncio
 from mcp_server import mcp
 
 async def main():
-    result = await mcp.call_tool('midi_to_score', {'midi_path': r'C:\Users\d7\Downloads\Curiosity__320kbps_.mid'})
+    result = await mcp.call_tool('midi_to_score', {'midi_path': r'C:\Users\<user>\Downloads\Curiosity__320kbps_.mid'})
     print(result)
 
 asyncio.run(main())
 "
 ```
 Expected: a `CallToolResult` whose content includes the text
-`C:\Users\d7\Downloads\Curiosity__320kbps_.musicxml`, and that file exists on disk afterward.
+`C:\Users\<user>\Downloads\Curiosity__320kbps_.musicxml`, and that file exists on disk afterward.
 
 - [ ] **Step 8: Confirm the CLI scripts still work standalone, unaffected**
 
 The `.mid`/`.musicxml` files now exist from Steps 6-7, so this step only needs the overwrite guard's error path
 (cheaper than a full re-run) to prove `transcribe.py`/`to_score.py` still import and run correctly on their own:
 ```bash
-venv/Scripts/python.exe transcribe.py "C:\Users\d7\Downloads\Curiosity__320kbps_.mp3"
+venv/Scripts/python.exe transcribe.py "C:\Users\<user>\Downloads\Curiosity__320kbps_.mp3"
 ```
-Expected: `Error: C:\Users\d7\Downloads\Curiosity__320kbps_.mid already exists; move or delete it first` on
+Expected: `Error: C:\Users\<user>\Downloads\Curiosity__320kbps_.mid already exists; move or delete it first` on
 stderr, exit code 1 — proving `transcribe.py` runs standalone exactly as it did at the end of Stage 1, with
 `mcp_server.py`'s existence in the same directory having no effect on it.
 

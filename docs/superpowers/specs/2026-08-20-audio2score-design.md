@@ -73,7 +73,7 @@ audio.mp3 ──[transcribe.py]──► audio.mid ──[to_score.py]──► 
 
 ## Testing / verification
 
-Real end-to-end run against `C:\Users\d7\Downloads\Curiosity__320kbps_.mp3`:
+Real end-to-end run against `C:\Users\<user>\Downloads\Curiosity__320kbps_.mp3`:
 
 1. `transcribe.py` on the MP3 → confirm a `.mid` file appears and is
    non-empty / loads in a MIDI-aware tool
